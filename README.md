@@ -24,6 +24,16 @@ api = connection.get_api()
 ```
 Use `plaintext_login=True` option when connecting to RouterOS version 6.43 and newer.
 
+Alternatively, use the connection pool as a context manager to disconnect automatically, even when an exception occurs inside the block:
+
+```python
+with routeros_api.RouterOsApiPool('IP', username='admin', password='', use_ssl=True,
+                                  plaintext_login=True) as api:
+    interfaces = api.get_resource('/interface').get()
+```
+
+The context manager returns the same API object as `connection.get_api()` and closes the pool's connection on exit. Use the API object within the block.
+
 #### Connection parameters
 
 ```python

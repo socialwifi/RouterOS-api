@@ -42,6 +42,17 @@ class RouterOsApiPool(object):
         self.communication_exception_parser = (
             communication_exception_parsers.ExceptionHandler())
 
+    def __enter__(self):
+        try:
+            return self.get_api()
+        except BaseException:
+            # __exit__ is not called when entering the context fails.
+            self.disconnect()
+            raise
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.disconnect()
+
     def get_api(self):
         if not self.connected:
             self.socket = api_socket.get_socket(
